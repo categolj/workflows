@@ -55,6 +55,7 @@ jobs:
       run: |
         git add ${TARGET}
         git commit -m ":robot: Update ${TARGET} for ${GITHUB_SHA}"
+        git pull --rebase origin images
         git push origin images
     - name: Google Chat Notification
       if: ${{ inputs.webhook_url != '' }}
