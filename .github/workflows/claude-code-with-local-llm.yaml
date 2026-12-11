@@ -48,8 +48,11 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Prepare Maven settings.xml
-        if: ${{ secrets.MAVEN_SERVER_ID != '' && secrets.MAVEN_TOKEN != '' }}
+        if: ${{ env.MAVEN_SERVER_ID != '' && env.MAVEN_TOKEN != '' }}
         uses: categolj/workflows/.github/actions/prepare-settings-xml@main
+        env:
+          MAVEN_SERVER_ID: ${{ secrets.MAVEN_SERVER_ID }}
+          MAVEN_TOKEN: ${{ secrets.MAVEN_TOKEN }}
         with:
           server_id: ${{ secrets.MAVEN_SERVER_ID }}
           token: ${{ secrets.MAVEN_TOKEN }}
