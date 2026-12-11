@@ -1,6 +1,23 @@
 # workflows
 Reusable workflows and actions
 
+## Maven Central mirror
+
+The Maven workflows take an optional `KAGAMI_URL` secret. When it is passed,
+the `prepare-kagami-mirror` action adds a `settings.xml` mirror for the
+`central` repository pointing at `<KAGAMI_URL>/artifacts/central`, so Maven
+downloads artifacts through Kagami instead of repo1.maven.org. It also sets
+`MVNW_REPOURL` so the Maven wrapper fetches its distribution from the same
+mirror. Without the secret nothing changes.
+
+```yaml
+jobs:
+  test:
+    uses: categolj/workflows/.github/workflows/unit-test.yaml@main
+    secrets:
+      KAGAMI_URL: ${{ secrets.KAGAMI_URL }}
+```
+
 
 ## How to create a self-hosted runner on OrbStack
 

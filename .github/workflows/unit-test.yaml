@@ -31,6 +31,8 @@ on:
         required: false
       MAVEN_TOKEN:
         required: false
+      KAGAMI_URL:
+        required: false
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -69,6 +71,10 @@ jobs:
       with:
         server_id: ${{ secrets.MAVEN_SERVER_ID }}
         token: ${{ secrets.MAVEN_TOKEN }}
+    - name: Point Maven Central at Kagami
+      uses: categolj/workflows/.github/actions/prepare-kagami-mirror@main
+      with:
+        kagami_url: ${{ secrets.KAGAMI_URL }}
     - name: unit test
       run: ./mvnw -V -f ${{ inputs.pom_dir }} clean test --no-transfer-progress
       env:

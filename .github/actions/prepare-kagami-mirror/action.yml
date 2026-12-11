@@ -1,0 +1,47 @@
+name: Prepare Kagami mirror
+description: Downloads Maven Central artifacts through a Kagami mirror when a URL is given
+inputs:
+  kagami_url:
+    description: Kagami base URL. Maven Central is mirrored under /artifacts/central
+    required: true
+runs:
+  using: composite
+  steps:
+  - name: Configure the Maven Central mirror
+    shell: bash
+    env:
+      KAGAMI_URL: ${{ inputs.kagami_url }}
+    run: |
+      if [ -z "${KAGAMI_URL:-}" ]; then
+        echo "KAGAMI_URL is not set; Maven will resolve from Maven Central directly"
+        exit 0
+      fi
+      MIRROR_URL="${KAGAMI_URL%/}/artifacts/central"
+      SETTINGS="$HOME/.m2/settings.xml"
+      mkdir -p "$HOME/.m2"
+      if [ ! -f "$SETTINGS" ]; then
+        printf '<settings>\n</settings>\n' > "$SETTINGS"
+      fi
+      if grep -q '<mirrors>' "$SETTINGS"; then
+        echo "::warning::$SETTINGS already has a mirrors section; leaving it untouched"
+      else
+        python3 - "$SETTINGS" "$MIRROR_URL" <<'PY'
+      import sys
+      path, url = sys.argv[1], sys.argv[2]
+      text = open(path).read()
+      block = f"""  <mirrors>
+          <mirror>
+            <id>kagami-central</id>
+            <name>Kagami Maven Central mirror</name>
+            <url>{url}</url>
+            <mirrorOf>central</mirrorOf>
+          </mirror>
+        </mirrors>
+      """
+      assert "</settings>" in text, path
+      open(path, "w").write(text.replace("</settings>", block + "</settings>"))
+      PY
+      fi
+      # The wrapper downloads the Maven distribution from repo.maven.apache.org,
+      # which the settings mirror does not cover.
+      echo "MVNW_REPOURL=${MIRROR_URL}" >> "$GITHUB_ENV"
