@@ -53,10 +53,28 @@ jobs:
       env:
         TARGET: ${{ inputs.image_file }}
       run: |
-        git add ${TARGET}
-        git commit -m ":robot: Update ${TARGET} for ${GITHUB_SHA}"
-        git pull --rebase origin images
-        git push origin images
+        # The generated file is the source of truth for this run. Concurrent
+        # runs may update the same file, so never rebase (that conflicts on
+        # the same lines). Instead reset to the latest origin/images, put the
+        # artifact back, and retry on a non-fast-forward push.
+        cp "${TARGET}" "${RUNNER_TEMP}/artifact"
+        for i in 1 2 3 4 5; do
+          git fetch origin images
+          git reset --hard FETCH_HEAD
+          cp "${RUNNER_TEMP}/artifact" "${TARGET}"
+          git add "${TARGET}"
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m ":robot: Update ${TARGET} for ${GITHUB_SHA}"
+          if git push origin images; then
+            exit 0
+          fi
+          sleep $((i * 5))
+        done
+        echo "Failed to push to images branch after retries" >&2
+        exit 1
     - name: Google Chat Notification
       if: ${{ inputs.webhook_url != '' }}
       uses: Co-qn/google-chat-notification@releases/v1
