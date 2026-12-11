@@ -25,7 +25,7 @@ on:
       allowed_tools:
         required: false
         type: string
-        default: "Read,Write,Edit,Bash(git:*),Bash(gh:*)"
+        default: "Read,Write,Edit,Glob,Grep,TodoWrite,WebFetch,Bash(git:*),Bash(gh:*)"
     secrets:
       CONSOLE_URL:
         required: true
