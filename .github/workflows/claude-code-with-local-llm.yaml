@@ -18,6 +18,10 @@ on:
         required: false
         type: number
         default: 60
+      ttl:
+        required: false
+        type: string
+        default: ""
       permission_mode:
         required: false
         type: string
@@ -68,8 +72,11 @@ jobs:
       - name: Exchange the GitHub OIDC token for an LLM token
         env:
           CONSOLE_URL: ${{ secrets.CONSOLE_URL }}
+          TTL: ${{ inputs.ttl }}
         run: |
-          RESPONSE=$(curl -sS -X POST "$CONSOLE_URL/api/token-exchange" \
+          QUERY=""
+          if [ -n "$TTL" ]; then QUERY="?ttl=$TTL"; fi
+          RESPONSE=$(curl -sS -X POST "$CONSOLE_URL/api/token-exchange$QUERY" \
             -H "Authorization: Bearer ${{ steps.oidc.outputs.token }}")
           echo "$RESPONSE" | jq -e '.access_token' > /dev/null
           echo "LLM_TOKEN=$(echo "$RESPONSE" | jq -r .access_token)" >> "$GITHUB_ENV"
@@ -105,5 +112,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           claude -p "$PROMPT" \
+            --verbose \
             --permission-mode "$PERMISSION_MODE" \
             --allowedTools "$ALLOWED_TOOLS"

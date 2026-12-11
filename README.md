@@ -38,7 +38,9 @@ jobs:
 The caller needs `CONSOLE_URL` and `API_URL` secrets. The workflow grants `contents: write` and
 `pull-requests: write`, so Claude Code can create a branch, push it and open a pull request. Pass
 `audience` when the console uses a dedicated audience; otherwise the default GitHub audience (the
-repository owner URL) is used. `timeout_minutes` (default 60) sets the job timeout. Pass
+repository owner URL) is used. `timeout_minutes` (default 60) sets the job timeout. `ttl` sets the
+lifetime of the exchanged token (for example `90m`); it must not exceed the console's
+`llm-token.exchange.max-validity`, and the default is the role's `ttl`. Pass
 `MAVEN_SERVER_ID` and `MAVEN_TOKEN` when the build resolves dependencies from a private Maven
 repository; the workflow writes `~/.m2/settings.xml` with a bearer token for that server.
 
