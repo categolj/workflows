@@ -38,7 +38,7 @@ jobs:
 The caller needs `CONSOLE_URL` and `API_URL` secrets. The workflow grants `contents: write` and
 `pull-requests: write`, so Claude Code can create a branch, push it and open a pull request. Pass
 `audience` when the console uses a dedicated audience; otherwise the default GitHub audience (the
-repository owner URL) is used.
+repository owner URL) is used. `timeout_minutes` (default 60) sets the job timeout.
 
 ## How to create a self-hosted runner on OrbStack
 
