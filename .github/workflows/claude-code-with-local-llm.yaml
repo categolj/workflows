@@ -31,6 +31,10 @@ on:
         required: true
       API_URL:
         required: true
+      MAVEN_SERVER_ID:
+        required: false
+      MAVEN_TOKEN:
+        required: false
 
 jobs:
   claude:
@@ -42,6 +46,13 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v5
+
+      - name: Prepare Maven settings.xml
+        if: ${{ secrets.MAVEN_SERVER_ID != '' && secrets.MAVEN_TOKEN != '' }}
+        uses: categolj/workflows/.github/actions/prepare-settings-xml@main
+        with:
+          server_id: ${{ secrets.MAVEN_SERVER_ID }}
+          token: ${{ secrets.MAVEN_TOKEN }}
 
       - uses: actions/github-script@v8
         id: oidc
