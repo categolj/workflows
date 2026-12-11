@@ -21,13 +21,13 @@ jobs:
 
 ## Claude Code
 
-`claude-code.yaml` exchanges a GitHub OIDC token for a short-lived LLM token from
+`claude-code-with-local-llm.yaml` exchanges a GitHub OIDC token for a short-lived LLM token from
 [llm-token-console](https://github.com/making/llm-token-console) and runs Claude Code.
 
 ```yaml
 jobs:
   claude:
-    uses: categolj/workflows/.github/workflows/claude-code.yaml@main
+    uses: categolj/workflows/.github/workflows/claude-code-with-local-llm.yaml@main
     with:
       prompt: "Explain this repository"
     secrets:
