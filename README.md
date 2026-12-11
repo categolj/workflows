@@ -19,6 +19,27 @@ jobs:
 ```
 
 
+## Claude Code
+
+`claude-code.yaml` exchanges a GitHub OIDC token for a short-lived LLM token from
+[llm-token-console](https://github.com/making/llm-token-console) and runs Claude Code.
+
+```yaml
+jobs:
+  claude:
+    uses: categolj/workflows/.github/workflows/claude-code.yaml@main
+    with:
+      prompt: "Explain this repository"
+    secrets:
+      CONSOLE_URL: ${{ secrets.CONSOLE_URL }}
+      API_URL: ${{ secrets.API_URL }}
+```
+
+The caller needs `CONSOLE_URL` and `API_URL` secrets. The workflow grants `contents: write` and
+`pull-requests: write`, so Claude Code can create a branch, push it and open a pull request. Pass
+`audience` when the console uses a dedicated audience; otherwise the default GitHub audience (the
+repository owner URL) is used.
+
 ## How to create a self-hosted runner on OrbStack
 
 ```
